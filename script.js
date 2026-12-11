@@ -4,11 +4,21 @@ const categorySelect = document.querySelector("#category-select");
 const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const formMessage = document.querySelector("#form-message");
+const filterInput = document.querySelector("#filter-input");
 
 function updateTaskCount() {
   const total = taskList.children.length;
   const completed = taskList.querySelectorAll(".done").length;
   taskCount.textContent = `${completed} of ${total} done`;
+}
+
+function filterTasks(searchText) {
+  const search = searchText.trim().toLowerCase();
+
+  for (const task of taskList.children) {
+    const title = task.querySelector(".task-title").textContent.toLowerCase();
+    task.hidden = !title.includes(search);
+  }
 }
 
 function addTaskToPage(task) {
@@ -66,4 +76,8 @@ form.addEventListener("submit", (event) => {
   formMessage.textContent = "";
   taskInput.value = "";
   taskInput.focus();
+});
+
+filterInput.addEventListener("input", () => {
+  filterTasks(filterInput.value);
 });

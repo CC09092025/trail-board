@@ -198,6 +198,10 @@ main {
   opacity: 0.85;
 }
 
+#task-list li[hidden] {
+  display: none;
+}
+
 aside {
   padding: 1rem 1.5rem;
   background: #eef0e4;
