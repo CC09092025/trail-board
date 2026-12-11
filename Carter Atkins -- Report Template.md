@@ -545,7 +545,223 @@ d5da5f3 Add README and .gitignore
 ## Mission 5: JavaScript
 
 ```js
-Paste your complete script.js here (the Mission 5 version, or the final one if it still shows the same functions)
+const form = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const categorySelect = document.querySelector("#category-select");
+const taskList = document.querySelector("#task-list");
+const taskCount = document.querySelector("#task-count");
+const formMessage = document.querySelector("#form-message");
+const filterInput = document.querySelector("#filter-input");
+const loadButton = document.querySelector("#reload-tasks");
+const loadMessage = document.querySelector("#load-message");
+
+function updateTaskCount() {
+  const total = taskList.children.length;
+  const completed = taskList.querySelectorAll(".done").length;
+  taskCount.textContent = `${completed} of ${total} done`;
+}
+
+function filterTasks(searchText) {
+  const search = searchText.trim().toLowerCase();
+
+  for (const task of taskList.children) {
+    const title = task.querySelector(".task-title").textContent.toLowerCase();
+    task.hidden = !title.includes(search);
+  }
+}
+
+function applyFilter() {
+  if (!filterInput) {
+    return;
+  }
+
+  filterTasks(filterInput.value);
+}
+
+function showFormMessage(message) {
+  formMessage.textContent = message;
+}
+
+function showLoadMessage(message) {
+  loadMessage.textContent = message;
+}
+
+function clearTasks() {
+  taskList.textContent = "";
+  updateTaskCount();
+}
+
+async function fetchJSON(url, options) {
+  const response = await fetch(url, options);
+  const data = response.status === 204 ? null : await response.json();
+
+  if (!response.ok) {
+    throw new Error(data?.error || `Request failed with status ${response.status}`);
+  }
+
+  return data;
+}
+
+function addTaskToPage(task) {
+  const listItem = document.createElement("li");
+  listItem.classList.add("card");
+  listItem.dataset.taskId = String(task.id);
+
+  if (task.completed) {
+    listItem.classList.add("done");
+  }
+
+  const title = document.createElement("span");
+  title.className = "task-title";
+  title.textContent = task.title;
+
+  const category = document.createElement("span");
+  category.className = "task-category";
+  category.textContent = task.category_name || task.category || "Uncategorized";
+
+  const doneButton = document.createElement("button");
+  doneButton.type = "button";
+  doneButton.className = "btn";
+  doneButton.textContent = "Done";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "btn btn-danger";
+  deleteButton.textContent = "Delete";
+
+  doneButton.addEventListener("click", async () => {
+    showFormMessage("");
+
+    try {
+      const updatedTask = await fetchJSON(`/tasks/${task.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      });
+
+      listItem.classList.toggle("done", Boolean(updatedTask.completed));
+      updateTaskCount();
+      applyFilter();
+    } catch (error) {
+      showFormMessage(error.message || "Sorry, the task could not be updated.");
+    }
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    showFormMessage("");
+
+    try {
+      await fetchJSON(`/tasks/${task.id}`, {
+        method: "DELETE"
+      });
+
+      listItem.remove();
+      updateTaskCount();
+    } catch (error) {
+      showFormMessage(error.message || "Sorry, the task could not be deleted.");
+    }
+  });
+
+  listItem.append(title, category, doneButton, deleteButton);
+  taskList.append(listItem);
+  updateTaskCount();
+  applyFilter();
+}
+
+async function loadCategories() {
+  const categories = await fetchJSON("/categories");
+
+  categorySelect.textContent = "";
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = "Select a category";
+  categorySelect.append(placeholder);
+
+  for (const category of categories) {
+    const option = document.createElement("option");
+    option.value = String(category.id);
+    option.textContent = category.name;
+    categorySelect.append(option);
+  }
+}
+
+async function loadTasks() {
+  showLoadMessage("Loading...");
+
+  try {
+    const tasks = await fetchJSON("/tasks");
+    clearTasks();
+
+    for (const task of tasks) {
+      addTaskToPage(task);
+    }
+
+    showLoadMessage("");
+  } catch (error) {
+    clearTasks();
+    showLoadMessage(error.message || "Sorry, the tasks could not be loaded.");
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  showFormMessage("");
+
+  const title = taskInput.value.trim();
+  const categoryId = Number(categorySelect.value);
+
+  if (title === "") {
+    showFormMessage("Enter a job title before adding it.");
+    taskInput.focus();
+    return;
+  }
+
+  if (!Number.isInteger(categoryId) || categoryId <= 0) {
+    showFormMessage("Choose a category before adding the task.");
+    categorySelect.focus();
+    return;
+  }
+
+  try {
+    const task = await fetchJSON("/tasks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ title, categoryId })
+    });
+
+    task.category_name = categorySelect.selectedOptions[0].textContent;
+    addTaskToPage(task);
+    taskInput.value = "";
+    taskInput.focus();
+  } catch (error) {
+    showFormMessage(error.message || "Sorry, the task could not be added.");
+  }
+});
+
+filterInput.addEventListener("input", () => {
+  filterTasks(filterInput.value);
+});
+
+loadButton.addEventListener("click", loadTasks);
+
+async function initializePage() {
+  try {
+    await loadCategories();
+  } catch (error) {
+    showFormMessage(error.message || "Sorry, categories could not be loaded.");
+  }
+
+  await loadTasks();
+}
+
+initializePage();
 ```
 
 ```text
@@ -1089,27 +1305,266 @@ DB_PASSWORD=your_database_password
 DB_NAME=trailboard
 
 
-git ls-files .env (must print nothing):
+PS C:\Users\carte\Projects\Applied-Activity-6> git ls-files .env
+PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```js
-Paste your complete db.js here (no passwords)
+require("dotenv").config();
+
+const sql = require("mssql");
+
+const config = {
+  server: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 1433,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  options: {
+    encrypt: false,
+    trustServerCertificate: true
+  }
+};
+
+let poolPromise;
+
+function getPool() {
+  if (!poolPromise) {
+    poolPromise = sql.connect(config);
+  }
+
+  return poolPromise;
+}
+
+async function getCategories() {
+  const pool = await getPool();
+  const result = await pool.request().query(
+    "SELECT id, name FROM categories ORDER BY id;"
+  );
+
+  return result.recordset;
+}
+
+async function getTasks() {
+  const pool = await getPool();
+  const result = await pool.request().query(
+    `SELECT t.id, t.title, t.completed, t.category_id, c.name AS category_name, t.trail_id
+     FROM tasks t
+     JOIN categories c ON c.id = t.category_id
+     ORDER BY t.id DESC;`
+  );
+
+  return result.recordset;
+}
+
+async function addTask(title, categoryId) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("title", sql.NVarChar(80), title)
+    .input("categoryId", sql.Int, categoryId)
+    .query(
+      `INSERT INTO tasks (title, category_id)
+       OUTPUT INSERTED.id, INSERTED.title, INSERTED.completed, INSERTED.category_id
+       VALUES (@title, @categoryId);`
+    );
+
+  return result.recordset[0];
+}
+
+async function toggleTask(id) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query(
+      `UPDATE tasks
+       SET completed = CASE WHEN completed = 1 THEN 0 ELSE 1 END
+       OUTPUT INSERTED.id, INSERTED.title, INSERTED.completed, INSERTED.category_id
+       WHERE id = @id;`
+    );
+
+  return result.recordset[0] || null;
+}
+
+async function removeTask(id) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query("DELETE FROM tasks WHERE id = @id;");
+
+  return result.rowsAffected[0] > 0;
+}
+
+module.exports = {
+  getCategories,
+  getTasks,
+  addTask,
+  toggleTask,
+  removeTask
+};
 ```
 
 ```js
-Paste your complete index.js here (final, database version)
+const express = require("express");
+const db = require("./db");
+
+const app = express();
+const port = 3000;
+
+app.use(function (req, res, next) {
+  console.log(req.method + " " + req.url);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
+
+app.get("/hello", (req, res) => {
+  res.send("Hello from Trail Board!");
+});
+
+app.get("/about", (req, res) => {
+  res.json({
+    name: "Carter Atkins",
+    trail: "Copper Pine Loop"
+  });
+});
+
+app.get("/categories", async (req, res) => {
+  try {
+    const categories = await db.getCategories();
+    res.json(categories);
+  } catch (error) {
+    console.error("GET /categories failed:", error);
+    res.status(500).json({ error: "Could not load categories." });
+  }
+});
+
+app.get("/tasks", async (req, res) => {
+  try {
+    const tasks = await db.getTasks();
+
+    if (req.query.done === "true") {
+      return res.json(tasks.filter((task) => task.completed === true));
+    }
+
+    res.json(tasks);
+  } catch (error) {
+    console.error("GET /tasks failed:", error);
+    res.status(500).json({ error: "Could not load tasks." });
+  }
+});
+
+app.post("/tasks", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const categoryId = Number(body.categoryId);
+
+    if (!title || !Number.isInteger(categoryId) || categoryId <= 0) {
+      return res.status(400).json({
+        error: "A title and a valid categoryId are required."
+      });
+    }
+
+    const task = await db.addTask(title, categoryId);
+    res.status(201).json(task);
+  } catch (error) {
+    console.error("POST /tasks failed:", error);
+
+    if (error.number === 547) {
+      return res.status(400).json({ error: "A valid categoryId is required." });
+    }
+
+    res.status(500).json({ error: "Could not create task." });
+  }
+});
+
+app.patch("/tasks/:id", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "A valid task id is required." });
+    }
+
+    if (body.completed !== undefined && typeof body.completed !== "boolean") {
+      return res.status(400).json({ error: "completed must be true or false." });
+    }
+
+    const task = await db.toggleTask(id, body.completed);
+
+    if (!task) {
+      return res.status(404).json({ error: "Task not found." });
+    }
+
+    res.json(task);
+  } catch (error) {
+    console.error("PATCH /tasks/:id failed:", error);
+    res.status(500).json({ error: "Could not update task." });
+  }
+});
+
+app.delete("/tasks/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "A valid task id is required." });
+    }
+
+    const removed = await db.removeTask(id);
+
+    if (!removed) {
+      return res.status(404).json({ error: "Task not found." });
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error("DELETE /tasks/:id failed:", error);
+    res.status(500).json({ error: "Could not delete task." });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
+});
 ```
 
 ```text
 Restart test:
-1. SELECT * FROM tasks; (before restart):
-2. Server restarted: yes / no
-3. curl -i http://localhost:3000/tasks (after restart):
+1. [{"id":7,"title":"EUWHUGIREIVGJUHERTUIJCH7VYE89KEUJRTHOUJKOEIVRTUVHRUFJC7YGHVIJTHDIVEUFJKO87GVJHCI","completed":false,"category_id":1,"category_name":"Clearing","trail_id":null},{"id":6,"title":"Now imagine if I added a wild nonsense task to this.... hmmm.... I wouldn't....?","completed":false,"category_id":3,"category_name":"Signage","trail_id":null},{"id":2,"title":"Rebuild the split cedar bench at the north lookout.","completed":true,"category_id":2,"category_name":"Repair","trail_id":1}]
+2. Yes
+3. [{"id":7,"title":"EUWHUGIREIVGJUHERTUIJCH7VYE89KEUJRTHOUJKOEIVRTUVHRUFJC7YGHVIJTHDIVEUFJKO87GVJHCI","completed":false,"category_id":1,"category_name":"Clearing","trail_id":null},{"id":6,"title":"Now imagine if I added a wild nonsense task to this.... hmmm.... I wouldn't....?","completed":false,"category_id":3,"category_name":"Signage","trail_id":null},{"id":2,"title":"Rebuild the split cedar bench at the north lookout.","completed":true,"category_id":2,"category_name":"Repair","trail_id":1}]
 ```
 
 ```text
-SQL injection answer (two sentences):
-git log --oneline:
+SQL injection answer (two sentences): If the dangerous query were used, the input ' OR '1'='1 could change the SQL condition so it evaluates as true, potentially returning every row instead of only the intended match. My addTask() function uses parameterized queries, which send the title separately from the SQL statement, so the input is treated as data rather than executable SQL.
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+7f4bbc5 (HEAD -> sql) Add final piece
+70a1124 Add SQL Server dependencies and environment template
+22ebeb0 Add SQL Server database schema
+c291643 (main) All the express stuff n' whatnot
+94ea018 Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 (origin/main, origin/HEAD) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
+PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```text

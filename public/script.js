@@ -5,10 +5,8 @@ const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const formMessage = document.querySelector("#form-message");
 const filterInput = document.querySelector("#filter-input");
-const loadButton = document.querySelector("#load-sample");
+const loadButton = document.querySelector("#reload-tasks");
 const loadMessage = document.querySelector("#load-message");
-const sendButton = document.querySelector("#send-task");
-const sendMessage = document.querySelector("#send-message");
 
 function updateTaskCount() {
   const total = taskList.children.length;
@@ -25,76 +23,46 @@ function filterTasks(searchText) {
   }
 }
 
-async function loadSampleTasks() {
-  loadMessage.textContent = "Loading...";
-
-  try {
-    const response = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=5");
-
-    if (!response.ok) {
-      throw new Error(`Request failed with status ${response.status}`);
-    }
-
-    const tasks = await response.json();
-
-    for (const task of tasks) {
-      addTaskToPage({ title: task.title, category: "Sample" });
-    }
-
-    loadMessage.textContent = "";
-  } catch (error) {
-    loadMessage.textContent = "Sorry, the sample tasks could not be loaded. Please try again.";
-  }
-}
-
-async function sendTask() {
-  const completedTasks = [...taskList.querySelectorAll("li.done")];
-
-  if (completedTasks.length === 0) {
-    sendMessage.textContent = "Mark at least one task as done first.";
+function applyFilter() {
+  if (!filterInput) {
     return;
   }
 
-  sendMessage.textContent = "Sending...";
+  filterTasks(filterInput.value);
+}
 
-  try {
-    const statuses = [];
+function showFormMessage(message) {
+  formMessage.textContent = message;
+}
 
-    for (const task of completedTasks) {
-      const title = task.querySelector(".task-title").textContent;
+function showLoadMessage(message) {
+  loadMessage.textContent = message;
+}
 
-      const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          title,
-          completed: true
-        })
-      });
+function clearTasks() {
+  taskList.textContent = "";
+  updateTaskCount();
+}
 
-      const data = await response.json();
+async function fetchJSON(url, options) {
+  const response = await fetch(url, options);
+  const data = response.status === 204 ? null : await response.json();
 
-      console.log("Status:", response.status);
-      console.log(data);
-
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
-      statuses.push(response.status);
-    }
-
-    sendMessage.textContent = `Sent ${statuses.length} completed task(s). Status: ${statuses.join(", ")}`;
-  } catch (error) {
-    sendMessage.textContent = "Sorry, the completed tasks could not be sent. Please try again.";
+  if (!response.ok) {
+    throw new Error(data?.error || `Request failed with status ${response.status}`);
   }
+
+  return data;
 }
 
 function addTaskToPage(task) {
   const listItem = document.createElement("li");
   listItem.classList.add("card");
+  listItem.dataset.taskId = String(task.id);
+
+  if (task.completed) {
+    listItem.classList.add("done");
+  }
 
   const title = document.createElement("span");
   title.className = "task-title";
@@ -102,7 +70,7 @@ function addTaskToPage(task) {
 
   const category = document.createElement("span");
   category.className = "task-category";
-  category.textContent = task.category;
+  category.textContent = task.category_name || task.category || "Uncategorized";
 
   const doneButton = document.createElement("button");
   doneButton.type = "button";
@@ -114,44 +82,136 @@ function addTaskToPage(task) {
   deleteButton.className = "btn btn-danger";
   deleteButton.textContent = "Delete";
 
-  doneButton.addEventListener("click", () => {
-    listItem.classList.toggle("done");
-    updateTaskCount();
+  doneButton.addEventListener("click", async () => {
+    showFormMessage("");
+
+    try {
+      const updatedTask = await fetchJSON(`/tasks/${task.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      });
+
+      listItem.classList.toggle("done", Boolean(updatedTask.completed));
+      updateTaskCount();
+      applyFilter();
+    } catch (error) {
+      showFormMessage(error.message || "Sorry, the task could not be updated.");
+    }
   });
 
-  deleteButton.addEventListener("click", () => {
-    listItem.remove();
-    updateTaskCount();
+  deleteButton.addEventListener("click", async () => {
+    showFormMessage("");
+
+    try {
+      await fetchJSON(`/tasks/${task.id}`, {
+        method: "DELETE"
+      });
+
+      listItem.remove();
+      updateTaskCount();
+    } catch (error) {
+      showFormMessage(error.message || "Sorry, the task could not be deleted.");
+    }
   });
 
   listItem.append(title, category, doneButton, deleteButton);
   taskList.append(listItem);
   updateTaskCount();
+  applyFilter();
 }
 
-form.addEventListener("submit", (event) => {
+async function loadCategories() {
+  const categories = await fetchJSON("/categories");
+
+  categorySelect.textContent = "";
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.textContent = "Select a category";
+  categorySelect.append(placeholder);
+
+  for (const category of categories) {
+    const option = document.createElement("option");
+    option.value = String(category.id);
+    option.textContent = category.name;
+    categorySelect.append(option);
+  }
+}
+
+async function loadTasks() {
+  showLoadMessage("Loading...");
+
+  try {
+    const tasks = await fetchJSON("/tasks");
+    clearTasks();
+
+    for (const task of tasks) {
+      addTaskToPage(task);
+    }
+
+    showLoadMessage("");
+  } catch (error) {
+    clearTasks();
+    showLoadMessage(error.message || "Sorry, the tasks could not be loaded.");
+  }
+}
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  showFormMessage("");
 
   const title = taskInput.value.trim();
+  const categoryId = Number(categorySelect.value);
 
   if (title === "") {
-    formMessage.textContent = "Enter a job title before adding it.";
+    showFormMessage("Enter a job title before adding it.");
     taskInput.focus();
     return;
   }
 
-  const category = categorySelect.selectedOptions[0].textContent;
+  if (!Number.isInteger(categoryId) || categoryId <= 0) {
+    showFormMessage("Choose a category before adding the task.");
+    categorySelect.focus();
+    return;
+  }
 
-  addTaskToPage({ title, category });
+  try {
+    const task = await fetchJSON("/tasks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ title, categoryId })
+    });
 
-  formMessage.textContent = "";
-  taskInput.value = "";
-  taskInput.focus();
+    task.category_name = categorySelect.selectedOptions[0].textContent;
+    addTaskToPage(task);
+    taskInput.value = "";
+    taskInput.focus();
+  } catch (error) {
+    showFormMessage(error.message || "Sorry, the task could not be added.");
+  }
 });
 
 filterInput.addEventListener("input", () => {
   filterTasks(filterInput.value);
 });
 
-loadButton.addEventListener("click", loadSampleTasks);
-sendButton.addEventListener("click", sendTask);
+loadButton.addEventListener("click", loadTasks);
+
+async function initializePage() {
+  try {
+    await loadCategories();
+  } catch (error) {
+    showFormMessage(error.message || "Sorry, categories could not be loaded.");
+  }
+
+  await loadTasks();
+}
+
+initializePage();
