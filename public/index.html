@@ -43,10 +43,6 @@
                     <label for="category-select">Category</label>
                     <select id="category-select" name="categoryId" required>
                         <option value="" disabled selected>Select a category</option>
-                        <option value="1">Clearing</option>
-                        <option value="2">Repair</option>
-                        <option value="3">Signage</option>
-                        <option value="4">Safety</option>
                     </select>
                 </div>
 
@@ -65,11 +61,9 @@
             </div>
 
             <div class="action-row">
-                <button id="load-sample" type="button" class="btn">Load sample tasks</button>
-                <button id="send-task" type="button" class="btn">Send completed tasks</button>
+                <button id="reload-tasks" type="button" class="btn">Reload tasks</button>
             </div>
             <p id="load-message" role="status" aria-live="polite"></p>
-            <p id="send-message" role="status" aria-live="polite"></p>
 
             <div>
                 <h3>Task List</h3>
