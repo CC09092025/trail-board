@@ -183,6 +183,16 @@ main {
   border-radius: 0.5rem;
 }
 
+.task-title {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.task-category {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 #task-list li.done {
   border-left-color: var(--muted);
   opacity: 0.85;

@@ -561,7 +561,38 @@ git log --oneline:
 ## Mission 6: Fetch
 
 ```js
-Paste loadSampleTasks and addTaskToPage here
+function updateTaskCount() {
+  const total = taskList.children.length;
+  const completed = taskList.querySelectorAll(".done").length;
+  taskCount.textContent = `${completed} of ${total} done`;
+}
+
+function addTaskToPage(task) {
+  const listItem = document.createElement("li");
+  listItem.classList.add("card");
+
+  const title = document.createElement("span");
+  title.className = "task-title";
+  title.textContent = task.title;
+
+  const category = document.createElement("span");
+  category.className = "task-category";
+  category.textContent = task.category;
+
+  const doneButton = document.createElement("button");
+  doneButton.type = "button";
+  doneButton.className = "btn";
+  doneButton.textContent = "Done";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "btn btn-danger";
+  deleteButton.textContent = "Delete";
+
+  listItem.append(title, category, doneButton, deleteButton);
+  taskList.append(listItem);
+  updateTaskCount();
+}
 ```
 
 ```text
