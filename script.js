@@ -5,6 +5,8 @@ const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const formMessage = document.querySelector("#form-message");
 const filterInput = document.querySelector("#filter-input");
+const loadButton = document.querySelector("#load-sample");
+const loadMessage = document.querySelector("#load-message");
 
 function updateTaskCount() {
   const total = taskList.children.length;
@@ -18,6 +20,28 @@ function filterTasks(searchText) {
   for (const task of taskList.children) {
     const title = task.querySelector(".task-title").textContent.toLowerCase();
     task.hidden = !title.includes(search);
+  }
+}
+
+async function loadSampleTasks() {
+  loadMessage.textContent = "Loading...";
+
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=5");
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    const tasks = await response.json();
+
+    for (const task of tasks) {
+      addTaskToPage({ title: task.title, category: "Sample" });
+    }
+
+    loadMessage.textContent = "";
+  } catch (error) {
+    loadMessage.textContent = "Sorry, the sample tasks could not be loaded. Please try again.";
   }
 }
 
@@ -81,3 +105,5 @@ form.addEventListener("submit", (event) => {
 filterInput.addEventListener("input", () => {
   filterTasks(filterInput.value);
 });
+
+loadButton.addEventListener("click", loadSampleTasks);

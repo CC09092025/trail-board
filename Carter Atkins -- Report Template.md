@@ -596,9 +596,9 @@ function addTaskToPage(task) {
 ```
 
 ```text
-#load-message text when offline:
-Status code for the /todoz test:
-Why does fetch need await twice (one sentence):
+#load-message text when offline: 'Sorry, the sample tasks could not be loaded. Please try again.'
+Status code for the /todoz test: 404
+Why does fetch need await twice (one sentence): The first await resolves as soon as the response headers and status arrive, while the second await waits for the streamed response body to finish downloading and parsing.
 ```
 
 ```js

@@ -164,6 +164,15 @@ main {
   color: var(--trail);
 }
 
+#load-sample {
+  margin-top: 1rem;
+}
+
+#load-message {
+  min-height: 1.5rem;
+  color: var(--muted);
+}
+
 #task-list {
   display: grid;
   gap: 0.75rem;
