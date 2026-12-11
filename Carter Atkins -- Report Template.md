@@ -12,7 +12,7 @@ Paste **text**, not screenshots. Put commands and output in code blocks. Never p
 
 ```text
 Repository: https://github.com/CC09092025/trail-board
-Pull Request (Mission 10):
+Pull Request (Mission 10): https://github.com/CC09092025/trail-board/pull/2/
 Release (v1.0.0):
 index.js on GitHub:
 ```
