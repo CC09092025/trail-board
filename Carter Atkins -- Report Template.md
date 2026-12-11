@@ -514,11 +514,11 @@ footer {
 ```
 
 ```text
-Why does the header h1 need its own colour rule (specificity, one sentence):
+Why does the header h1 need its own colour rule (specificity, one sentence): The shared `h1, h2` rule makes every heading forest green, so `header h1` needs its own rule with higher specificity (0,0,2 versus 0,0,1) to override that colour and make the title birch so it stands out against the dark green header.
 ```
 
 ```text
-What changes at 768 px (one sentence):
+What changes at 768 px (one sentence): At 768 px and wider, `main` becomes a two-column grid with `#board` spanning both columns, and the padding increases from `1.5rem 1rem` to `2rem 1.5rem`.
 ```
 
 ```text
@@ -529,8 +529,15 @@ Contrast results (colour pair and ratio)
 ```
 
 ```text
-getComputedStyle(document.body).backgroundColor:
-git log --oneline:
+getComputedStyle(document.body).backgroundColor: 'rgb(247, 243, 232)'
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+7b8c026 (HEAD -> main, origin/main, origin/HEAD) Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
