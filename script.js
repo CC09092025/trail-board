@@ -33,6 +33,16 @@ function addTaskToPage(task) {
   deleteButton.className = "btn btn-danger";
   deleteButton.textContent = "Delete";
 
+  doneButton.addEventListener("click", () => {
+    listItem.classList.toggle("done");
+    updateTaskCount();
+  });
+
+  deleteButton.addEventListener("click", () => {
+    listItem.remove();
+    updateTaskCount();
+  });
+
   listItem.append(title, category, doneButton, deleteButton);
   taskList.append(listItem);
   updateTaskCount();
