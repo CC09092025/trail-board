@@ -165,8 +165,13 @@ Robust: Semantic HTML and correctly associated form labels support assistive tec
 ```
 
 ```text
-Mission 2 Pull Request link (merged):
-git log --oneline:
+Mission 2 Pull Request link (merged): https://github.com/CC09092025/trail-board/pull/1
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+589d5ae (HEAD -> main, origin/main, origin/HEAD) Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
@@ -174,12 +179,112 @@ git log --oneline:
 ## Mission 3: Build the Page in HTML
 
 ```html
-Paste your complete index.html here
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A shared task board for keeping Copper Pine Loop safe, clear, and maintained.">
+    <title>Trail Board | Copper Pine Loop</title>
+</head>
+<body>
+    <header>
+        <p>Sudbury Trail Crew</p>
+        <h1>Trail Board</h1>
+        <p>Every trail task, accounted for.</p>
+
+        <nav aria-label="Main navigation">
+            <ul>
+                <li><a href="#board">Today's Jobs</a></li>
+                <li><a href="#about">About the Trail</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="board" aria-labelledby="board-heading">
+            <h2 id="board-heading">Today's Jobs</h2>
+            <p>Keep track of the work that helps everyone enjoy a safer trail.</p>
+
+            <form id="task-form">
+                <div>
+                    <label for="task-input">New Job</label>
+                    <input
+                        type="text"
+                        id="task-input"
+                        name="title"
+                        maxlength="80"
+                        placeholder="e.g. Clear fallen branches"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="category-select">Category</label>
+                    <select id="category-select" name="categoryId" required>
+                        <option value="" disabled selected>Select a category</option>
+                        <option value="1">Clearing</option>
+                        <option value="2">Repair</option>
+                        <option value="3">Signage</option>
+                        <option value="4">Safety</option>
+                    </select>
+                </div>
+
+                <button type="submit">Add Job</button>
+            </form>
+
+            <p id="form-message" role="status" aria-live="polite"></p>
+
+            <div>
+                <h3>Task List</h3>
+                <p id="task-count" aria-live="polite">0 of 0 done</p>
+            </div>
+
+            <ul id="task-list" aria-label="Trail tasks">
+            </ul>
+        </section>
+
+        <section id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">About Copper Pine Loop</h2>
+
+            <p>
+                Copper Pine Loop is maintained by the Sudbury Trail Crew.
+                This board keeps maintenance jobs in one place so volunteers
+                can coordinate clearing, repairs, signage, and safety work
+                along the route.
+            </p>
+
+            <figure>
+                <img
+                    src="images/copper-pine-loop.jpg"
+                    alt="Wooded walking trail winding through a forest of evergreen and birch trees."
+                    width="1200"
+                    height="800"
+                >
+                <figcaption>Copper Pine Loop</figcaption>
+            </figure>
+        </section>
+
+        <aside aria-labelledby="safety-heading">
+            <h2 id="safety-heading">Trail Safety</h2>
+            <p>
+                Stay on marked trails and report hazards before attempting repairs.
+            </p>
+        </aside>
+    </main>
+
+    <footer>
+        <p>Built by Carter Atkins</p>
+    </footer>
+</body>
+</html>
 ```
 
 ```text
-W3C validator result line:
-document.querySelectorAll("h1").length:
+W3C validator result line: Document checking completed. No errors or warnings to show.
+
+
+document.querySelectorAll("h1").length: 1
 git log --oneline:
 ```
 
