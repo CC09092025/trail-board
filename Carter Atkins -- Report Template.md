@@ -545,15 +545,171 @@ d5da5f3 Add README and .gitignore
 ## Mission 5: JavaScript
 
 ```js
-Paste your complete script.js here (the Mission 5 version, or the final one if it still shows the same functions)
+const form = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const categorySelect = document.querySelector("#category-select");
+const taskList = document.querySelector("#task-list");
+const taskCount = document.querySelector("#task-count");
+const formMessage = document.querySelector("#form-message");
+const filterInput = document.querySelector("#filter-input");
+const loadButton = document.querySelector("#load-sample");
+const loadMessage = document.querySelector("#load-message");
+const sendButton = document.querySelector("#send-task");
+const sendMessage = document.querySelector("#send-message");
+
+function updateTaskCount() {
+  const total = taskList.children.length;
+  const completed = taskList.querySelectorAll(".done").length;
+  taskCount.textContent = `${completed} of ${total} done`;
+}
+
+function filterTasks(searchText) {
+  const search = searchText.trim().toLowerCase();
+
+  for (const task of taskList.children) {
+    const title = task.querySelector(".task-title").textContent.toLowerCase();
+    task.hidden = !title.includes(search);
+  }
+}
+
+async function loadSampleTasks() {
+  loadMessage.textContent = "Loading...";
+
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=5");
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    const tasks = await response.json();
+
+    for (const task of tasks) {
+      addTaskToPage({ title: task.title, category: "Sample" });
+    }
+
+    loadMessage.textContent = "";
+  } catch (error) {
+    loadMessage.textContent = "Sorry, the sample tasks could not be loaded. Please try again.";
+  }
+}
+
+async function sendTask() {
+  const completedTasks = [...taskList.querySelectorAll("li.done")];
+
+  if (completedTasks.length === 0) {
+    sendMessage.textContent = "Mark at least one task as done first.";
+    return;
+  }
+
+  sendMessage.textContent = "Sending...";
+
+  try {
+    const statuses = [];
+
+    for (const task of completedTasks) {
+      const title = task.querySelector(".task-title").textContent;
+
+      const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title,
+          completed: true
+        })
+      });
+
+      const data = await response.json();
+
+      console.log("Status:", response.status);
+      console.log(data);
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      statuses.push(response.status);
+    }
+
+    sendMessage.textContent = `Sent ${statuses.length} completed task(s). Status: ${statuses.join(", ")}`;
+  } catch (error) {
+    sendMessage.textContent = "Sorry, the completed tasks could not be sent. Please try again.";
+  }
+}
+
+function addTaskToPage(task) {
+  const listItem = document.createElement("li");
+  listItem.classList.add("card");
+
+  const title = document.createElement("span");
+  title.className = "task-title";
+  title.textContent = task.title;
+
+  const category = document.createElement("span");
+  category.className = "task-category";
+  category.textContent = task.category;
+
+  const doneButton = document.createElement("button");
+  doneButton.type = "button";
+  doneButton.className = "btn";
+  doneButton.textContent = "Done";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "btn btn-danger";
+  deleteButton.textContent = "Delete";
+
+  doneButton.addEventListener("click", () => {
+    listItem.classList.toggle("done");
+    updateTaskCount();
+  });
+
+  deleteButton.addEventListener("click", () => {
+    listItem.remove();
+    updateTaskCount();
+  });
+
+  listItem.append(title, category, doneButton, deleteButton);
+  taskList.append(listItem);
+  updateTaskCount();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const title = taskInput.value.trim();
+
+  if (title === "") {
+    formMessage.textContent = "Enter a job title before adding it.";
+    taskInput.focus();
+    return;
+  }
+
+  const category = categorySelect.selectedOptions[0].textContent;
+
+  addTaskToPage({ title, category });
+
+  formMessage.textContent = "";
+  taskInput.value = "";
+  taskInput.focus();
+});
+
+filterInput.addEventListener("input", () => {
+  filterTasks(filterInput.value);
+});
+
+loadButton.addEventListener("click", loadSampleTasks);
+sendButton.addEventListener("click", sendTask);
+
 ```
 
 ```text
-document.querySelector("#task-count").textContent (after adding and ticking YOUR OWN TASK):
-What the page shows when you type <b>bold?</b> as a task:
-Breakpoint note (one sentence about the Scope panel):
-Stretch (optional): filterTasks done? yes / no
-git log --oneline:
+document.querySelector("#task-count").textContent (after adding and ticking YOUR OWN TASK): '0 of 1 done'
+What the page shows when you type <b>bold?</b> as a task: It is shown as a plain text instead of attempting to convert the html.
+Breakpoint note (one sentence about the Scope panel): The Scope panel shows which variables are accessible at the current breakpoint, including their values, and helps me understand where those variables are defined and available.
+Stretch (optional): yes
 ```
 
 ---
@@ -712,7 +868,29 @@ PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```js
-Paste lib/trailTools.js here (with countByCategory exported)
+function makeTask(id, title, categoryId) {
+  return {
+    id,
+    title,
+    categoryId,
+    completed: false
+  };
+}
+
+function countDone(tasks) {
+  return tasks.filter((task) => task.completed).length;
+}
+
+function countByCategory(tasks, categoryId) {
+  return tasks.filter((task) => task.categoryId === categoryId).length;
+}
+
+module.exports = {
+  makeTask,
+  countDone,
+  countByCategory
+};
+
 ```
 
 ```text
@@ -930,9 +1108,26 @@ DELETE /tasks/1
 ```
 
 ```text
-await (await fetch("/tasks")).json() result in the Console:
-What does next() do (one sentence):
-git log --oneline:
+await (await fetch("/tasks")).json() result in the Console: []
+What does next() do (one sentence): Retrieves the next item from an iterator
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+c291643 (HEAD -> main) All the express stuff n' whatnot
+94ea018 Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 (origin/main, origin/HEAD) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
@@ -940,60 +1135,406 @@ git log --oneline:
 ## Mission 9A: Database design and SQL
 
 ```text
-Text-art ERD (with NOT NULL, UNIQUE, DEFAULT marked):
+┌──────────────────────────┐
+│        categories        │
+├──────────────────────────┤
+│ PK  id       INT IDENTITY│
+│     name     NVARCHAR(40)│
+│              NOT NULL    │
+│              UNIQUE      │
+└──────────────┬───────────┘
+               │
+               │ 1
+               │
+               │
+               │ *
+┌──────────────▼───────────┐
+│          tasks           │
+├──────────────────────────┤
+│ PK  id          INT IDENTITY
+│     title       NVARCHAR(80)
+│                 NOT NULL │
+│     completed   BIT      │
+│                 NOT NULL │
+│                 DEFAULT 0│
+│ FK  category_id INT      │
+│                 NOT NULL │
+│ FK  trail_id    INT      │
+│                 NULL     │
+└──────────────▲───────────┘
+               │
+               │ *
+               │
+               │ 1
+┌──────────────┴───────────┐
+│          trails          │
+├──────────────────────────┤
+│ PK  id       INT IDENTITY│
+│     name     NVARCHAR(60)│
+│              NOT NULL    │
+│              UNIQUE      │
+└──────────────────────────┘
 ```
 
 ```text
-trail_id is allowed to be empty but category_id is not, because:
+trail_id is allowed to be empty but category_id is not, because: Because category_id is required to classify every task, while trail_id is optional because a task does not necessarily have to be associated with a specific trail.
 ```
 
 ```sql
--- Your three CREATE TABLE statements
+CREATE TABLE categories (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(40) NOT NULL UNIQUE
+);
+
+CREATE TABLE trails (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(60) NOT NULL UNIQUE
+);
+
+CREATE TABLE tasks (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    title NVARCHAR(80) NOT NULL,
+    completed BIT NOT NULL DEFAULT 0,
+    category_id INT NOT NULL,
+    trail_id INT NULL,
+
+    CONSTRAINT FK_tasks_categories
+        FOREIGN KEY (category_id)
+        REFERENCES categories(id),
+
+    CONSTRAINT FK_tasks_trails
+        FOREIGN KEY (trail_id)
+        REFERENCES trails(id)
+);
 ```
 
 ```text
-SELECT * FROM categories; (result)
+1	Clearing
+2	Repair
+4	Safety
+3	Signage
 ```
 
 ```sql
--- 1. INSERT with YOUR OWN TASK on YOUR TRAIL NAME
--- 2. UPDATE completed with a WHERE
--- 3. SELECT with two joins
--- 4. INSERT with category_id = 99, and the exact error message
--- 5. DELETE of the sample task
--- Paste the results for each
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES ('Repaint bridge markers', 3, 2);
+(1 row affected) / Completion time: 2026-12-11T03:15:45.9070842-05:00
+
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES (
+    'Rebuild the split cedar bench at the north lookout.',
+    2,
+    1
+);
+(1 row affected) / Completion time: 2026-12-11T03:16:13.7869238-05:00
+
+UPDATE tasks
+SET completed = 1
+WHERE title = 'Rebuild the split cedar bench at the north lookout.';
+(1 row affected) / Completion time: 2026-12-11T03:16:34.8341671-05:00
+
+SELECT
+    t.id,
+    t.title,
+    t.completed,
+    c.name AS category,
+    tr.name AS trail
+FROM tasks AS t
+JOIN categories AS c
+    ON c.id = t.category_id
+JOIN trails AS tr
+    ON tr.id = t.trail_id;
+1	Repaint bridge markers	0	Signage	Lake Ramsey Loop
+2	Rebuild the split cedar bench at the north lookout.	1	Repair	Copper Pine Loop
+    
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES ('Invalid category test', 99, 1);
+Msg 547, Level 16, State 0, Line 75
+The INSERT statement conflicted with the FOREIGN KEY constraint "FK_tasks_categories". The conflict occurred in database "TrailBoard", table "dbo.categories", column 'id'.
+
+DELETE FROM tasks
+WHERE title = 'Repaint bridge markers';
+(1 row affected) / Completion time: 2026-12-11T03:17:31.8295543-05:00
 ```
 
 ## Mission 9B: Express and the database
 
 ```text
-.env.example:
-git ls-files .env (must print nothing):
+DB_HOST=localhost
+DB_PORT=1433
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
+DB_NAME=trailboard
+
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git ls-files .env
+PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```js
-Paste your complete db.js here (no passwords)
+require("dotenv").config();
+
+const sql = require("mssql");
+
+const config = {
+  server: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 1433,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  options: {
+    encrypt: false,
+    trustServerCertificate: true
+  }
+};
+
+let poolPromise;
+
+function getPool() {
+  if (!poolPromise) {
+    poolPromise = sql.connect(config);
+  }
+
+  return poolPromise;
+}
+
+async function getCategories() {
+  const pool = await getPool();
+  const result = await pool.request().query(
+    "SELECT id, name FROM categories ORDER BY id;"
+  );
+
+  return result.recordset;
+}
+
+async function getTasks() {
+  const pool = await getPool();
+  const result = await pool.request().query(
+    `SELECT t.id, t.title, t.completed, t.category_id, c.name AS category_name, t.trail_id
+     FROM tasks t
+     JOIN categories c ON c.id = t.category_id
+     ORDER BY t.id DESC;`
+  );
+
+  return result.recordset;
+}
+
+async function addTask(title, categoryId) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("title", sql.NVarChar(80), title)
+    .input("categoryId", sql.Int, categoryId)
+    .query(
+      `INSERT INTO tasks (title, category_id)
+       OUTPUT INSERTED.id, INSERTED.title, INSERTED.completed, INSERTED.category_id
+       VALUES (@title, @categoryId);`
+    );
+
+  return result.recordset[0];
+}
+
+async function toggleTask(id) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query(
+      `UPDATE tasks
+       SET completed = CASE WHEN completed = 1 THEN 0 ELSE 1 END
+       OUTPUT INSERTED.id, INSERTED.title, INSERTED.completed, INSERTED.category_id
+       WHERE id = @id;`
+    );
+
+  return result.recordset[0] || null;
+}
+
+async function removeTask(id) {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query("DELETE FROM tasks WHERE id = @id;");
+
+  return result.rowsAffected[0] > 0;
+}
+
+module.exports = {
+  getCategories,
+  getTasks,
+  addTask,
+  toggleTask,
+  removeTask
+};
 ```
 
 ```js
-Paste your complete index.js here (final, database version)
+const express = require("express");
+const db = require("./db");
+
+const app = express();
+const port = 3000;
+
+app.use(function (req, res, next) {
+  console.log(req.method + " " + req.url);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
+
+app.get("/hello", (req, res) => {
+  res.send("Hello from Trail Board!");
+});
+
+app.get("/about", (req, res) => {
+  res.json({
+    name: "Carter Atkins",
+    trail: "Copper Pine Loop"
+  });
+});
+
+app.get("/categories", async (req, res) => {
+  try {
+    const categories = await db.getCategories();
+    res.json(categories);
+  } catch (error) {
+    console.error("GET /categories failed:", error);
+    res.status(500).json({ error: "Could not load categories." });
+  }
+});
+
+app.get("/tasks", async (req, res) => {
+  try {
+    const tasks = await db.getTasks();
+
+    if (req.query.done === "true") {
+      return res.json(tasks.filter((task) => task.completed === true));
+    }
+
+    res.json(tasks);
+  } catch (error) {
+    console.error("GET /tasks failed:", error);
+    res.status(500).json({ error: "Could not load tasks." });
+  }
+});
+
+app.post("/tasks", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const categoryId = Number(body.categoryId);
+
+    if (!title || !Number.isInteger(categoryId) || categoryId <= 0) {
+      return res.status(400).json({
+        error: "A title and a valid categoryId are required."
+      });
+    }
+
+    const task = await db.addTask(title, categoryId);
+    res.status(201).json(task);
+  } catch (error) {
+    console.error("POST /tasks failed:", error);
+
+    if (error.number === 547) {
+      return res.status(400).json({ error: "A valid categoryId is required." });
+    }
+
+    res.status(500).json({ error: "Could not create task." });
+  }
+});
+
+app.patch("/tasks/:id", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "A valid task id is required." });
+    }
+
+    if (body.completed !== undefined && typeof body.completed !== "boolean") {
+      return res.status(400).json({ error: "completed must be true or false." });
+    }
+
+    const task = await db.toggleTask(id, body.completed);
+
+    if (!task) {
+      return res.status(404).json({ error: "Task not found." });
+    }
+
+    res.json(task);
+  } catch (error) {
+    console.error("PATCH /tasks/:id failed:", error);
+    res.status(500).json({ error: "Could not update task." });
+  }
+});
+
+app.delete("/tasks/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: "A valid task id is required." });
+    }
+
+    const removed = await db.removeTask(id);
+
+    if (!removed) {
+      return res.status(404).json({ error: "Task not found." });
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error("DELETE /tasks/:id failed:", error);
+    res.status(500).json({ error: "Could not delete task." });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
+});
 ```
 
 ```text
 Restart test:
-1. SELECT * FROM tasks; (before restart):
-2. Server restarted: yes / no
-3. curl -i http://localhost:3000/tasks (after restart):
+1. [{"id":7,"title":"EUWHUGIREIVGJUHERTUIJCH7VYE89KEUJRTHOUJKOEIVRTUVHRUFJC7YGHVIJTHDIVEUFJKO87GVJHCI","completed":false,"category_id":1,"category_name":"Clearing","trail_id":null},{"id":6,"title":"Now imagine if I added a wild nonsense task to this.... hmmm.... I wouldn't....?","completed":false,"category_id":3,"category_name":"Signage","trail_id":null},{"id":2,"title":"Rebuild the split cedar bench at the north lookout.","completed":true,"category_id":2,"category_name":"Repair","trail_id":1}]
+2. Yes
+3. [{"id":7,"title":"EUWHUGIREIVGJUHERTUIJCH7VYE89KEUJRTHOUJKOEIVRTUVHRUFJC7YGHVIJTHDIVEUFJKO87GVJHCI","completed":false,"category_id":1,"category_name":"Clearing","trail_id":null},{"id":6,"title":"Now imagine if I added a wild nonsense task to this.... hmmm.... I wouldn't....?","completed":false,"category_id":3,"category_name":"Signage","trail_id":null},{"id":2,"title":"Rebuild the split cedar bench at the north lookout.","completed":true,"category_id":2,"category_name":"Repair","trail_id":1}]
 ```
 
 ```text
-SQL injection answer (two sentences):
-git log --oneline:
+SELECT * FROM tasks WHERE title = '' OR '1'='1'
+
+SQL injection answer (two sentences): If the dangerous query were used, the input ' OR '1'='1 could change the SQL condition so it evaluates as true, potentially returning every row instead of only the intended match. My addTask() function uses parameterized queries, which send the title separately from the SQL statement, so the input is treated as data rather than executable SQL.
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+7f4bbc5 (HEAD -> sql) Add final piece
+70a1124 Add SQL Server dependencies and environment template
+22ebeb0 Add SQL Server database schema
+c291643 (main) All the express stuff n' whatnot
+94ea018 Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 (origin/main, origin/HEAD) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
+PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```text
-9B status: connected / not connected, see error
-If not connected: exact error text and the steps you tried:
+9B status: connected.
+
+The Express server successfully connects to SQL Server. Tasks are stored in the database and remain available after restarting the server.
 ```
 
 ---
