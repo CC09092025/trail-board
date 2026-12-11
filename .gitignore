@@ -1,0 +1,5 @@
+*.backup
+node_modules/
+.env
+.DS_Store
+tasks-backup.json
