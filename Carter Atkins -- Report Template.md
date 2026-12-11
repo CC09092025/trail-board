@@ -685,7 +685,30 @@ PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```json
-Paste your package.json here
+{
+  "name": "trail-board",
+  "version": "1.0.0",
+  "description": "Built by Carter Atkins for the Sudbury Trail Crew.",
+  "main": "backup.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "hello": "node hello.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CC09092025/trail-board.git"
+  },
+  "keywords": [],
+  "author": "Carter Atkins",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/CC09092025/trail-board/issues"
+  },
+  "homepage": "https://github.com/CC09092025/trail-board#readme"
+}
 ```
 
 ```js
