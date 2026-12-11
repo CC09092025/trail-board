@@ -13,8 +13,8 @@ Paste **text**, not screenshots. Put commands and output in code blocks. Never p
 ```text
 Repository: https://github.com/CC09092025/trail-board
 Pull Request (Mission 10): https://github.com/CC09092025/trail-board/pull/2/
-Release (v1.0.0):
-index.js on GitHub:
+Release (v1.0.0): https://github.com/CC09092025/trail-board/releases/tag/v1.0.0
+index.js on GitHub: https://github.com/CC09092025/trail-board/blob/main/index.js
 ```
 
 ---
@@ -1542,26 +1542,53 @@ The Express server successfully connects to SQL Server. Tasks are stored in the 
 ## Mission 10: Ship It
 
 ```text
-Pull Request link:
-Release link:
-git tag:
-git log --oneline:
+Pull Request link: https://github.com/CC09092025/trail-board/pull/2/
+Release link: https://github.com/CC09092025/trail-board/releases/tag/v1.0.0
+PS C:\Users\carte\Projects\Applied-Activity-6> git tag
+v1.0.0
+49e8f95 (HEAD -> main, tag: v1.0.0, origin/main, origin/HEAD) Update Carter Atkins -- Report Template.md
+e38bbab Merge pull request #2 from CC09092025/sql
+6e3e023 (origin/sql) Merge branch 'main' into sql
+c357570 dc
+5568e76 (sql) Add final piece
+70a1124 Add SQL Server dependencies and environment template
+22ebeb0 Add SQL Server database schema
+c291643 All the express stuff n' whatnot
+94ea018 Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (origin/add-trail-note, add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ```text
-README text:
-```
+# Trail Board: Every trail task, accounted for.
+
+Built by Carter Atkins for the Sudbury Trail Crew.
+
+Trail of the week: Copper Pine Loop
+Copper Pine Loop follows a wooded route with a lookout overlooking the surrounding trail network.```
 
 ```text
 Clean-clone test: the steps you ran, what failed, and what you fixed:
 ```
 
 ```text
-Reflection 1 (one task, every layer it passes through):
+**Reflection 1:** When a task is added, it passes through the website form, JavaScript, Express API route, database module, and finally gets stored in the SQL Server database.
 
-Reflection 2 (the hardest thing and what you did):
+**Reflection 2:** The hardest part was configuring SQL Server so the server and application could connect to and communicate with the database, which I resolved by setting up the connection and testing it.
 
-Reflection 3 (login idea: which Missions would you extend, and why):
+**Reflection 3:** I would extend Missions 3, 8, and 9 to add login functionality, including a login interface, authentication API routes, and database storage for user accounts.
 ```
 
 ---
