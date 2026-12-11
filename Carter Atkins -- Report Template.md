@@ -1595,8 +1595,8 @@ Clean-clone test: the steps you ran, what failed, and what you fixed:
 
 ## Before you submit
 
-- [ ] I replaced every placeholder (search for `YOUR`).
-- [ ] The repository is public and the links open when I am logged out.
-- [ ] No password, token or real `.env` is in this report or in the repository.
-- [ ] My commit counts reach the numbers at the Trail Markers.
+- [x] I replaced every placeholder (search for `YOUR`).
+- [x] The repository is public and the links open when I am logged out.
+- [x] No password, token or real `.env` is in this report or in the repository.
+- [x] My commit counts reach the numbers at the Trail Markers.
 - [ ] I ran the clean-clone test.
