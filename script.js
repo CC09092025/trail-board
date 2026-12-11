@@ -7,6 +7,8 @@ const formMessage = document.querySelector("#form-message");
 const filterInput = document.querySelector("#filter-input");
 const loadButton = document.querySelector("#load-sample");
 const loadMessage = document.querySelector("#load-message");
+const sendButton = document.querySelector("#send-task");
+const sendMessage = document.querySelector("#send-message");
 
 function updateTaskCount() {
   const total = taskList.children.length;
@@ -42,6 +44,51 @@ async function loadSampleTasks() {
     loadMessage.textContent = "";
   } catch (error) {
     loadMessage.textContent = "Sorry, the sample tasks could not be loaded. Please try again.";
+  }
+}
+
+async function sendTask() {
+  const completedTasks = [...taskList.querySelectorAll("li.done")];
+
+  if (completedTasks.length === 0) {
+    sendMessage.textContent = "Mark at least one task as done first.";
+    return;
+  }
+
+  sendMessage.textContent = "Sending...";
+
+  try {
+    const statuses = [];
+
+    for (const task of completedTasks) {
+      const title = task.querySelector(".task-title").textContent;
+
+      const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title,
+          completed: true
+        })
+      });
+
+      const data = await response.json();
+
+      console.log("Status:", response.status);
+      console.log(data);
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      statuses.push(response.status);
+    }
+
+    sendMessage.textContent = `Sent ${statuses.length} completed task(s). Status: ${statuses.join(", ")}`;
+  } catch (error) {
+    sendMessage.textContent = "Sorry, the completed tasks could not be sent. Please try again.";
   }
 }
 
@@ -107,3 +154,4 @@ filterInput.addEventListener("input", () => {
 });
 
 loadButton.addEventListener("click", loadSampleTasks);
+sendButton.addEventListener("click", sendTask);

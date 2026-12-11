@@ -602,12 +602,53 @@ Why does fetch need await twice (one sentence): The first await resolves as soon
 ```
 
 ```js
-Paste your sendTask function here
+async function sendTask() {
+  sendMessage.textContent = "Sending...";
+
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        title: "Rebuild the split cedar bench at the north lookout.",
+        completed: false
+      })
+    });
+
+    const data = await response.json();
+
+    console.log("Status:", response.status);
+    console.log(data);
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    sendMessage.textContent = `Status: ${response.status}`;
+  } catch (error) {
+    sendMessage.textContent = "Sorry, the task could not be sent. Please try again.";
+  }
+}
 ```
 
 ```text
-Status code and object printed by sendTask():
-git log --oneline:
+Status code and object printed by sendTask(): {title: 'Rebuild the split cedar bench at the north lookout.', completed: false, id: 201}
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+3e1876e (HEAD -> main) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 (origin/main, origin/HEAD) Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
