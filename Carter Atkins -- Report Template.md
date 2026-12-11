@@ -1581,6 +1581,13 @@ Copper Pine Loop follows a wooded route with a lookout overlooking the surroundi
 
 ```text
 Clean-clone test: the steps you ran, what failed, and what you fixed:
+1. Cloned the Repository
+2. Use npm install to install dependencies
+3. Create a .env file, adding the username and password
+3. Confirm database server is running
+4. Use npm run dev to startup frontend
+5. Confirm that tasks can be loaded, added, removed, and modified.
+All steps were confirmed and no adjustments were necessary
 ```
 
 ```text
