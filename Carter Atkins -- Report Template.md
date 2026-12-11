@@ -603,32 +603,47 @@ Why does fetch need await twice (one sentence): The first await resolves as soon
 
 ```js
 async function sendTask() {
+  const completedTasks = [...taskList.querySelectorAll("li.done")];
+
+  if (completedTasks.length === 0) {
+    sendMessage.textContent = "Mark at least one task as done first.";
+    return;
+  }
+
   sendMessage.textContent = "Sending...";
 
   try {
-    const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        title: "Rebuild the split cedar bench at the north lookout.",
-        completed: false
-      })
-    });
+    const statuses = [];
 
-    const data = await response.json();
+    for (const task of completedTasks) {
+      const title = task.querySelector(".task-title").textContent;
 
-    console.log("Status:", response.status);
-    console.log(data);
+      const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title,
+          completed: true
+        })
+      });
 
-    if (!response.ok) {
-      throw new Error(`Request failed with status ${response.status}`);
+      const data = await response.json();
+
+      console.log("Status:", response.status);
+      console.log(data);
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      statuses.push(response.status);
     }
 
-    sendMessage.textContent = `Status: ${response.status}`;
+    sendMessage.textContent = `Sent ${statuses.length} completed task(s). Status: ${statuses.join(", ")}`;
   } catch (error) {
-    sendMessage.textContent = "Sorry, the task could not be sent. Please try again.";
+    sendMessage.textContent = "Sorry, the completed tasks could not be sent. Please try again.";
   }
 }
 ```
@@ -656,8 +671,17 @@ d5da5f3 Add README and .gitignore
 ## Mission 7: Node
 
 ```text
-Output of: node hello.js "YOUR OWN TASK"
-Output of: node backup.js
+PS C:\Users\carte\Projects\Applied-Activity-6> node hello.js
+Task title: Clear fallen birch
+Node version: v26.15.0
+Character count: 18
+80 characters or fewer: true
+PS C:\Users\carte\Projects\Applied-Activity-6> node hello.js "Rebuild the split cedar bench at the north lookout."
+Task title: Rebuild the split cedar bench at the north lookout.
+Node version: v26.15.0
+Character count: 51
+80 characters or fewer: true
+PS C:\Users\carte\Projects\Applied-Activity-6>
 ```
 
 ```json
