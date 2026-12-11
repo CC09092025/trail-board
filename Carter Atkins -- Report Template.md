@@ -716,9 +716,52 @@ Paste lib/trailTools.js here (with countByCategory exported)
 ```
 
 ```text
-Output of try-tools.js:
-Output of git status (no node_modules):
-git log --oneline:
+PS C:\Users\carte\Projects\Applied-Activity-6> node try-tools.js
+Created task: {
+  id: 1,
+  title: 'Rebuild the split cedar bench at the north lookout.',
+  categoryId: 2,
+  completed: false
+}
+Completed tasks: 1
+Clearing tasks: 1
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git status
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   package.json
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   Carter Atkins -- Report Template.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        lib/
+        try-tools.js
+
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+94ea018 (HEAD -> main) Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 (origin/main, origin/HEAD) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
@@ -726,15 +769,164 @@ git log --oneline:
 ## Mission 8: Express
 
 ```js
-Paste your complete index.js (Mission 8 version, in-memory) here
+const express = require("express");
+
+const app = express();
+const port = 3000;
+
+app.get("/hello", (req, res) => {
+  res.send("Hello from Trail Board!");
+});
+
+app.get("/about", (req, res) => {
+  res.json({
+    name: "Carter Atkins",
+    trail: "Copper Pine Loop"
+  });
+});
+
+app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
+});
 ```
 
 ```text
-curl or Postman: command, then the status line, for each of the five calls (expect 201, 200, 200, 400, 204)
+PS C:\Users\carte> curl.exe -i http://localhost:3000/categories
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 104
+ETag: W/"68-oiL2Ctx5Zk7aNe6kLMuWuQuzeyg"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"name":"Clearing"},{"id":2,"name":"Repair"},{"id":3,"name":"Signage"},{"id":4,"name":"Safety"}]
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i http://localhost:3000/tasks
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 2
+ETag: W/"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[]
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X POST http://localhost:3000/tasks -H "Content-Type: application/json" -d '{"title":"Rebuild the split cedar bench at the north lookout.","categoryId":2}'
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 103
+ETag: W/"67-5WoZmQfiPSG2YPNixtG/1J1nfO4"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":1,"title":"Rebuild the split cedar bench at the north lookout.","categoryId":2,"completed":false}
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i "http://localhost:3000/tasks?done=true"
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 2
+ETag: W/"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[]
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X PATCH http://localhost:3000/tasks/1 -H "Content-Type: application/json" -d '{}'
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 102
+ETag: W/"66-I8NDspAt1U7b2Xdmfrkr3/38ZOg"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":1,"title":"Rebuild the split cedar bench at the north lookout.","categoryId":2,"completed":true}
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X PATCH http://localhost:3000/tasks/1 -H "Content-Type: application/json" -d '{"completed":false}'
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 103
+ETag: W/"67-5WoZmQfiPSG2YPNixtG/1J1nfO4"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":1,"title":"Rebuild the split cedar bench at the north lookout.","categoryId":2,"completed":false}
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X POST http://localhost:3000/tasks -H "Content-Type: application/json" -d '{"title":"","categoryId":99}'
+
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 56
+ETag: W/"38-EQ1bZyRaWCMkJKnN0yBpBBL6DYQ"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"A title and a valid categoryId are required."}
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X PATCH http://localhost:3000/tasks/999 -H "Content-Type: application/json" -d '{}'
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+ETag: W/"1b-U+IGTUOxefCZ4+1oh0S4K+JnPeM"
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Task not found."}
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X DELETE http://localhost:3000/tasks/1
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Fri, 11 Dec 2026 07:21:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+PS C:\Users\carte>
+PS C:\Users\carte> curl.exe -i -X DELETE http://localhost:3000/tasks/1
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+ETag: W/"1b-U+IGTUOxefCZ4+1oh0S4K+JnPeM"
+Date: Fri, 11 Dec 2026 07:21:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Task not found."}
+PS C:\Users\carte>
 ```
 
 ```text
-Terminal log showing three requests from the logging middleware:
+[nodemon] 3.1.14
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node index.js`
+Server listening on port 3000
+GET /categories
+GET /tasks
+POST /tasks
+GET /tasks?done=true
+PATCH /tasks/1
+PATCH /tasks/1
+POST /tasks
+PATCH /tasks/999
+DELETE /tasks/1
+DELETE /tasks/1
 ```
 
 ```text

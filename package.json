@@ -7,7 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
-    "hello": "node hello.js"
+    "hello": "node hello.js",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "repository": {
     "type": "git",
@@ -20,5 +22,11 @@
   "bugs": {
     "url": "https://github.com/CC09092025/trail-board/issues"
   },
-  "homepage": "https://github.com/CC09092025/trail-board#readme"
+  "homepage": "https://github.com/CC09092025/trail-board#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
 }
