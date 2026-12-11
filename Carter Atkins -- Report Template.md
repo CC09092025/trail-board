@@ -930,9 +930,26 @@ DELETE /tasks/1
 ```
 
 ```text
-await (await fetch("/tasks")).json() result in the Console:
-What does next() do (one sentence):
-git log --oneline:
+await (await fetch("/tasks")).json() result in the Console: []
+What does next() do (one sentence): Retrieves the next item from an iterator
+
+PS C:\Users\carte\Projects\Applied-Activity-6> git log --oneline
+c291643 (HEAD -> main) All the express stuff n' whatnot
+94ea018 Add lib
+4bcf7df Add backup.js
+8dc24a1 Add hello.js
+9806ba1 (origin/main, origin/HEAD) Send Task
+03c6fe9 Load Sample Tasks
+98df40e Add filtering feature
+4a3f59a Add update task count feature
+7579814 Add update task and create task
+28495e8 Add script.js
+7b8c026 Add styles.css
+e66e66d Add index.html
+589d5ae Merge pull request #1 from CC09092025/add-plan
+eaf206a (origin/add-plan, add-plan) Add Trail Board project plan
+878bf23 (add-trail-note) Add Copper Pine Loop description
+d5da5f3 Add README and .gitignore
 ```
 
 ---
@@ -940,34 +957,138 @@ git log --oneline:
 ## Mission 9A: Database design and SQL
 
 ```text
-Text-art ERD (with NOT NULL, UNIQUE, DEFAULT marked):
+┌──────────────────────────┐
+│        categories        │
+├──────────────────────────┤
+│ PK  id       INT IDENTITY│
+│     name     NVARCHAR(40)│
+│              NOT NULL    │
+│              UNIQUE      │
+└──────────────┬───────────┘
+               │
+               │ 1
+               │
+               │
+               │ *
+┌──────────────▼───────────┐
+│          tasks           │
+├──────────────────────────┤
+│ PK  id          INT IDENTITY
+│     title       NVARCHAR(80)
+│                 NOT NULL │
+│     completed   BIT      │
+│                 NOT NULL │
+│                 DEFAULT 0│
+│ FK  category_id INT      │
+│                 NOT NULL │
+│ FK  trail_id    INT      │
+│                 NULL     │
+└──────────────▲───────────┘
+               │
+               │ *
+               │
+               │ 1
+┌──────────────┴───────────┐
+│          trails          │
+├──────────────────────────┤
+│ PK  id       INT IDENTITY│
+│     name     NVARCHAR(60)│
+│              NOT NULL    │
+│              UNIQUE      │
+└──────────────────────────┘
 ```
 
 ```text
-trail_id is allowed to be empty but category_id is not, because:
+trail_id is allowed to be empty but category_id is not, because: Because category_id is required to classify every task, while trail_id is optional because a task does not necessarily have to be associated with a specific trail.
 ```
 
 ```sql
--- Your three CREATE TABLE statements
+CREATE TABLE categories (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(40) NOT NULL UNIQUE
+);
+
+CREATE TABLE trails (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(60) NOT NULL UNIQUE
+);
+
+CREATE TABLE tasks (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    title NVARCHAR(80) NOT NULL,
+    completed BIT NOT NULL DEFAULT 0,
+    category_id INT NOT NULL,
+    trail_id INT NULL,
+
+    CONSTRAINT FK_tasks_categories
+        FOREIGN KEY (category_id)
+        REFERENCES categories(id),
+
+    CONSTRAINT FK_tasks_trails
+        FOREIGN KEY (trail_id)
+        REFERENCES trails(id)
+);
 ```
 
 ```text
-SELECT * FROM categories; (result)
+1	Clearing
+2	Repair
+4	Safety
+3	Signage
 ```
 
 ```sql
--- 1. INSERT with YOUR OWN TASK on YOUR TRAIL NAME
--- 2. UPDATE completed with a WHERE
--- 3. SELECT with two joins
--- 4. INSERT with category_id = 99, and the exact error message
--- 5. DELETE of the sample task
--- Paste the results for each
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES ('Repaint bridge markers', 3, 2);
+(1 row affected) / Completion time: 2026-12-11T03:15:45.9070842-05:00
+
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES (
+    'Rebuild the split cedar bench at the north lookout.',
+    2,
+    1
+);
+(1 row affected) / Completion time: 2026-12-11T03:16:13.7869238-05:00
+
+UPDATE tasks
+SET completed = 1
+WHERE title = 'Rebuild the split cedar bench at the north lookout.';
+(1 row affected) / Completion time: 2026-12-11T03:16:34.8341671-05:00
+
+SELECT
+    t.id,
+    t.title,
+    t.completed,
+    c.name AS category,
+    tr.name AS trail
+FROM tasks AS t
+JOIN categories AS c
+    ON c.id = t.category_id
+JOIN trails AS tr
+    ON tr.id = t.trail_id;
+1	Repaint bridge markers	0	Signage	Lake Ramsey Loop
+2	Rebuild the split cedar bench at the north lookout.	1	Repair	Copper Pine Loop
+    
+INSERT INTO tasks (title, category_id, trail_id)
+VALUES ('Invalid category test', 99, 1);
+Msg 547, Level 16, State 0, Line 75
+The INSERT statement conflicted with the FOREIGN KEY constraint "FK_tasks_categories". The conflict occurred in database "TrailBoard", table "dbo.categories", column 'id'.
+
+DELETE FROM tasks
+WHERE title = 'Repaint bridge markers';
+(1 row affected) / Completion time: 2026-12-11T03:17:31.8295543-05:00
 ```
 
 ## Mission 9B: Express and the database
 
 ```text
-.env.example:
+DB_HOST=localhost
+DB_PORT=1433
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
+DB_NAME=trailboard
+
+
 git ls-files .env (must print nothing):
 ```
 
